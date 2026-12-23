@@ -1,0 +1,9 @@
+.env
+venv/
+__pycache__/
+app.db
+*.pyc
+event_qr.png
+generate_qr.py
+.pytest_cache/
+*.xlsx

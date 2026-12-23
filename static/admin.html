@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard</title>
+  <style>
+    [hidden] { display: none !important; }
+    body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; color: #111; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.1); margin-bottom: 20px; }
+    h1 { margin-top: 0; font-size: 22px; }
+    h2 { margin-top: 0; font-size: 17px; }
+    input, select { padding: 9px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+    button { padding: 9px 14px; background: #2563eb; color: white; border: none; border-radius: 6px; font-size: 14px; cursor: pointer; }
+    button.secondary { background: #e5e7eb; color: #111; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .stats { display: flex; gap: 14px; flex-wrap: wrap; }
+    .stat { flex: 1; min-width: 140px; background: #eff6ff; padding: 14px; border-radius: 8px; }
+    .stat b { font-size: 26px; display: block; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
+    th { background: #f9fafb; }
+    ul { padding-left: 18px; }
+    li { margin-bottom: 6px; }
+    .err { color: #b91c1c; font-size: 14px; }
+    .ok { color: #15803d; font-size: 14px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Login -->
+  <div id="login" class="card" style="max-width:380px;margin:60px auto;">
+    <h1>Admin login</h1>
+    <form id="loginForm">
+      <div class="row" style="flex-direction:column;align-items:stretch;">
+        <input id="user" placeholder="Username" autocomplete="username" required>
+        <input id="pass" type="password" placeholder="Password" autocomplete="current-password" required>
+        <button type="submit">Log in</button>
+      </div>
+    </form>
+    <p id="loginMsg" class="err"></p>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="app" hidden>
+    <div class="card row" style="justify-content:space-between;">
+      <h1 style="margin:0;">Event Dashboard</h1>
+      <button class="secondary" id="logoutBtn">Log out</button>
+    </div>
+
+    <div class="card">
+      <h2>Overview</h2>
+      <div class="stats">
+        <div class="stat"><b id="statPeople">0</b>Unique contacts</div>
+        <div class="stat"><b id="statSignups">0</b>Total signups</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Create an event</h2>
+      <form id="eventForm" class="row">
+        <input id="evName" placeholder="Event name" required>
+        <input id="evDate" type="date">
+        <input id="evLocation" placeholder="Location">
+        <button type="submit">Create</button>
+      </form>
+      <p id="evMsg"></p>
+    </div>
+
+    <div class="card">
+      <h2>Events</h2>
+      <ul id="eventList"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Signups</h2>
+      <div class="row" style="margin-bottom:12px;">
+        <input id="search" placeholder="Search name, email, phone">
+        <select id="eventFilter">
+          <option value="">All events</option>
+        </select>
+        <button id="exportBtn">Download Excel</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Event</th>
+              <th>Signed up</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <p id="empty" class="err" hidden>No signups found.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  let token = null;
+  const $ = (id) => document.getElementById(id);
+
+  async function api(path, options = {}) {
+    const res = await fetch(path, {
+      ...options,
+      headers: {
+        ...(options.headers || {}),
+        Authorization: "Bearer " + token
+      },
+    });
+
+    if (res.status === 401) {
+      logout();
+      throw new Error("Session expired");
+    }
+
+    return res;
+  }
+
+  function logout() {
+    token = null;
+    $("app").hidden = true;
+    $("login").hidden = false;
+    $("pass").value = "";
+  }
+
+  // ----- Login -----
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("loginMsg").textContent = "";
+
+    const res = await fetch("/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: new URLSearchParams({
+        username: $("user").value,
+        password: $("pass").value
+      }),
+    });
+
+    if (!res.ok) {
+      $("loginMsg").textContent = "Wrong username or password";
+      return;
+    }
+
+    token = (await res.json()).access_token;
+    $("login").hidden = true;
+    $("app").hidden = false;
+    loadAll();
+  });
+
+  $("logoutBtn").addEventListener("click", logout);
+
+  function loadAll() {
+    loadStats();
+    loadEvents();
+    loadSignups();
+  }
+
+  // ----- Stats -----
+  async function loadStats() {
+    const s = await (await api("/admin/stats")).json();
+    $("statPeople").textContent = s.total_people;
+    $("statSignups").textContent = s.total_signups;
+  }
+
+  // ----- Events -----
+  async function loadEvents() {
+    const res = await api("/admin/stats");
+    const { per_event } = await res.json();
+
+    const list = $("eventList");
+    list.replaceChildren();
+
+    const filter = $("eventFilter");
+    const current = filter.value;
+
+    filter.replaceChildren(new Option("All events", ""));
+
+    per_event.forEach((ev) => {
+      const li = document.createElement("li");
+
+      li.append(
+        document.createTextNode(
+          `${ev.name} (${ev.count} signups) `
+        )
+      );
+
+      const qr = document.createElement("a");
+      qr.href = `/events/${ev.id}/qr`;
+      qr.target = "_blank";
+      qr.textContent = "QR code";
+
+      const page = document.createElement("a");
+      page.href = `/signup/${ev.id}`;
+      page.target = "_blank";
+      page.textContent = "Signup page";
+
+      li.append(
+        qr,
+        document.createTextNode(" | "),
+        page
+      );
+
+      list.append(li);
+      filter.append(new Option(ev.name, ev.id));
+    });
+
+    filter.value = current;
+  }
+
+  $("eventForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const date = $("evDate").value;
+
+    const res = await api("/events", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        name: $("evName").value,
+        date: date ? date + "T00:00:00" : null,
+        location: $("evLocation").value || null,
+      }),
+    });
+
+    $("evMsg").className = res.ok ? "ok" : "err";
+
+    $("evMsg").textContent = res.ok
+      ? "Event created."
+      : "Could not create event.";
+
+    if (res.ok) {
+      e.target.reset();
+      loadAll();
+    }
+  });
+
+  // ----- Signups table -----
+  async function loadSignups() {
+    const params = new URLSearchParams();
+
+    if ($("eventFilter").value) {
+      params.set("event_id", $("eventFilter").value);
+    }
+
+    if ($("search").value.trim()) {
+      params.set("q", $("search").value.trim());
+    }
+
+    const rows = await (
+      await api("/admin/signups?" + params)
+    ).json();
+
+    const tbody = $("tbody");
+    tbody.replaceChildren();
+
+    rows.forEach((r) => {
+      const tr = document.createElement("tr");
+
+      [
+        r.name,
+        r.email,
+        r.phone,
+        r.event,
+        r.signed_up
+      ].forEach((value) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.append(td);
+      });
+
+      tbody.append(tr);
+    });
+
+    $("empty").hidden = rows.length > 0;
+  }
+
+  let timer;
+
+  $("search").addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(loadSignups, 300);
+  });
+
+  $("eventFilter").addEventListener("change", loadSignups);
+
+  // ----- Excel download -----
+  $("exportBtn").addEventListener("click", async () => {
+    const id = $("eventFilter").value;
+
+    const res = await api(
+      "/export" + (id ? "?event_id=" + id : "")
+    );
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+
+    a.download = id
+      ? `signups-event-${id}.xlsx`
+      : "signups-all.xlsx";
+
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+</script>
+</body>
+</html>
