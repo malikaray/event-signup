@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EventFlow | Interactive demo</title>
+<style>
+:root{--navy:#0f172a;--blue:#2563eb;--muted:#64748b;--line:#e2e8f0;--bg:#f8fafc}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:var(--navy);background:var(--bg);font:14px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button,a{cursor:pointer}a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #93c5fd;outline-offset:3px}
+h1,h2,h3,p{margin-top:0}h1{font-size:29px;letter-spacing:-.8px;margin-bottom:5px}h2{font-size:17px;margin-bottom:5px}h3{font-size:16px;line-height:1.4;margin-bottom:8px;overflow-wrap:anywhere}
+.muted{color:var(--muted)}.small{font-size:12px}.brand{display:flex;align-items:center;gap:11px;font-size:24px;font-weight:800;letter-spacing:-.8px}.logo{background:var(--blue);border-radius:10px;width:38px;height:38px;display:grid;place-items:center;color:white}
+.btn{border:1px solid var(--line);background:white;color:#334155;padding:10px 16px;border-radius:8px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-align:center}.btn:hover{background:#f1f5f9}.primary{background:var(--blue);color:white;border-color:var(--blue)}.primary:hover{background:#1d4ed8}.danger{color:#b91c1c;border-color:#fecaca}.btn:disabled{opacity:.45;cursor:not-allowed}.wide{width:100%}
+.login{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}.intro{background:radial-gradient(ellipse at bottom left,#1d4ed8,transparent 64%),var(--navy);padding:54px 64px;color:white;display:flex;flex-direction:column;justify-content:space-between;gap:40px}.intro h1{font-size:clamp(36px,5vw,58px);line-height:1.14;letter-spacing:-2px;max-width:620px;margin:22px 0}.intro p{color:#cbd5e1;font-size:16px;max-width:460px}.login-side{background:white;display:flex;align-items:center;justify-content:center;padding:40px}.login-card{max-width:400px;width:100%}.login-card h2{font-size:32px;letter-spacing:-1px;margin:35px 0 10px}.login-card p{line-height:1.7;margin-bottom:24px}
+.notice{padding:13px 16px;border:1px solid #bfdbfe;color:#1e40af;background:#eff6ff;border-radius:9px;margin-bottom:24px}.notice strong{font-weight:700}
+.app{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}.side{position:sticky;top:0;height:100vh;padding:28px 18px;color:white;background:var(--navy);display:flex;flex-direction:column}.side .brand{margin:0 8px 42px}.nav-label{color:#94a3b8;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin:0 12px 10px}.nav{display:grid;gap:5px}.nav a{color:#cbd5e1;padding:12px 14px;border-radius:8px}.nav a:hover,.nav a:focus{color:white;background:#ffffff12}.side-bottom{margin-top:auto}.side-bottom .btn{width:100%;background:transparent;color:white;border-color:#ffffff35}.identity{border-top:1px solid #ffffff26;padding:16px 8px;display:flex;gap:10px;align-items:center}.avatar{width:36px;height:36px;border-radius:50%;background:#dbeafe;display:grid;place-items:center;color:#1d4ed8;font-size:12px;font-weight:700;flex-shrink:0}.identity .avatar{background:#1d4ed8;color:white}.topbar{background:white;border-bottom:1px solid var(--line);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;gap:12px}.content{max-width:1440px;margin:auto;padding:30px}.heading,.panel-head,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.heading{margin-bottom:22px}.heading p,.panel-head p{margin:0;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:24px}.card,.panel{background:white;border:1px solid var(--line);border-radius:12px}.card{padding:22px}.metric{display:block;font-size:35px;font-weight:750;letter-spacing:-1px;margin:12px 0 4px}.panel{margin-bottom:24px;overflow:hidden;scroll-margin-top:18px}.panel-head{padding:21px 24px;border-bottom:1px solid var(--line)}.panel-body{padding:24px}.chart-row{display:grid;grid-template-columns:minmax(95px,1fr) 2fr 30px;gap:16px;align-items:center;margin-bottom:17px}.chart-row:last-child{margin-bottom:0}.chart-row span:first-child{overflow-wrap:anywhere}.track{height:15px;border-radius:5px;background:#eff6ff;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#2563eb,#60a5fa);border-radius:5px}.count{text-align:right;font-weight:650}.events{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:15px}.event-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.event-symbol{width:36px;height:36px;border-radius:9px;background:#eff6ff;display:grid;place-items:center;color:var(--blue);font-size:20px}.pill{font-size:11px;border-radius:20px;background:#eff6ff;color:#1d4ed8;font-weight:600;padding:5px 8px}.event-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}.event-actions .btn{font-size:12px;padding:8px}.field{margin-bottom:16px}.field label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}input:not([type=checkbox]),select{width:100%;border:1px solid #cbd5e1;border-radius:8px;min-height:43px;padding:10px 12px;background:white;color:var(--navy);font-size:14px}.toolbar{padding:18px 24px;justify-content:flex-start}.toolbar input{flex:1;min-width:180px}.toolbar select{width:auto;max-width:100%}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left;font-size:13px}th,td{padding:14px 20px;border-bottom:1px solid var(--line)}th{background:#f8fafc;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}.person{display:flex;align-items:center;gap:9px;font-weight:600}.footer{padding:16px 24px;color:var(--muted);font-size:12px}.empty{padding:20px;color:var(--muted);text-align:center}.toast{position:fixed;bottom:22px;right:22px;max-width:calc(100vw - 44px);padding:14px 18px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:9px;box-shadow:0 10px 30px #0f172a15;z-index:20}
+dialog{width:min(470px,calc(100% - 30px));max-height:calc(100vh - 30px);overflow:auto;border:1px solid var(--line);border-radius:16px;padding:26px;color:var(--navy);box-shadow:0 24px 60px #0f172a33}dialog::backdrop{background:#0f172a85}dialog h2{font-size:23px;letter-spacing:-.5px}.actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:20px}.error{color:#b91c1c}.check{display:flex;align-items:flex-start;gap:10px;margin-bottom:15px}.check input{margin-top:4px;accent-color:var(--blue)}.qr{display:block;width:min(240px,100%);aspect-ratio:1;margin:20px auto;object-fit:contain}.link-text{overflow-wrap:anywhere;padding:10px;background:var(--bg);border-radius:8px;color:#475569;font-size:12px}
+@media(max-width:800px){.login,.app{grid-template-columns:1fr}.intro{padding:28px;gap:12px}.intro h1{font-size:34px}.login-side{padding:30px 24px}.side{position:static;height:auto;padding:18px}.side .brand{margin:0 0 16px}.nav{display:flex;flex-wrap:wrap}.nav-label{display:none}.side-bottom{margin-top:16px;display:flex;gap:10px;align-items:center;justify-content:space-between}.side-bottom .btn{width:auto}.identity{border:0;padding:0}.content{padding:18px}.topbar{padding:15px 18px}}
+@media(max-width:510px){.stats{grid-template-columns:1fr;gap:10px}.panel-head,.panel-body,.toolbar{padding:16px}.chart-row{grid-template-columns:1fr 1fr 25px;gap:8px}.toolbar select,.toolbar input{width:100%}.topbar{flex-wrap:wrap}.side .brand{font-size:22px}}
+</style>
+</head>
+<body>
+<section id="login" class="login">
+  <div class="intro">
+    <a href="/" class="brand"><span class="logo">▦</span> EventFlow</a>
+    <div><h1>Every event.<br>One workspace.</h1><p>Explore event creation, QR registration, attendee management and reporting in a sample workspace.</p></div>
+    <p class="small">EventFlow · Interactive portfolio demonstration</p>
+  </div>
+  <div class="login-side">
+    <div class="login-card">
+      <a href="/" class="muted">← Back to homepage</a>
+      <h2>Explore the dashboard</h2>
+      <p class="muted">Try the event manager experience with a preloaded, fictional workspace. No account or password required.</p>
+      <button class="btn primary wide" id="enter">Sign in as Demo Admin →</button>
+      <div class="notice" style="margin-top:22px"><strong>Demo mode</strong><br>Changes stay in this browser session. This is not a real admin login and does not access the production database.</div>
+      <a href="/admin" class="muted small">Actual administrator? Open the secure login.</a>
+    </div>
+  </div>
+</section>
+
+<div id="app" class="app" hidden>
+  <aside class="side">
+    <a href="/" class="brand"><span class="logo">▦</span> EventFlow</a>
+    <div class="nav-label">Demo workspace</div>
+    <nav class="nav"><a href="#overview">▦ &nbsp; Overview</a><a href="#events">▣ &nbsp; Events</a><a href="#attendees">♙ &nbsp; Attendees</a><a href="#analytics">▥ &nbsp; Analytics</a><a href="/">⌂ &nbsp; Homepage</a><a href="/docs" target="_blank" rel="noopener noreferrer">‹› &nbsp; API documentation</a></nav>
+    <div class="side-bottom"><div class="identity"><span class="avatar">D</span><div><strong>Demo administrator</strong><br><span class="small" style="color:#94a3b8">Fictional workspace</span></div></div><button class="btn" id="logout">Exit demo</button></div>
+  </aside>
+  <main>
+    <header class="topbar"><span class="muted">Workspace / Management</span><button id="reset" class="btn">Reset sample data</button></header>
+    <div class="content">
+      <div class="notice"><strong>Interactive demo · Fictional data only.</strong> Changes are temporary and do not affect the real app. Do not enter personal information.</div>
+      <section id="overview">
+        <div class="heading"><div><h1>Dashboard overview</h1><p>Manage your events and track registrations.</p></div><button class="btn primary" id="newEvent">+ Create event</button></div>
+        <div class="stats">
+          <article class="card"><span class="muted">Total events</span><strong class="metric" id="eventCount">0</strong><span class="muted small">Events in demo workspace</span></article>
+          <article class="card"><span class="muted">Unique attendees</span><strong class="metric" id="peopleCount">0</strong><span class="muted small">Distinct attendee records</span></article>
+          <article class="card"><span class="muted">Total registrations</span><strong class="metric" id="signupCount">0</strong><span class="muted small">Registrations across events</span></article>
+        </div>
+      </section>
+      <section class="panel" id="analytics"><div class="panel-head"><div><h2>Registrations by event</h2><p class="small">Calculated from the demo records.</p></div></div><div class="panel-body" id="chart"></div></section>
+      <section class="panel" id="events"><div class="panel-head"><div><h2>Your events</h2><p class="small">Create, edit and try registration.</p></div></div><div class="panel-body"><div id="eventList" class="events"></div></div></section>
+      <section class="panel" id="attendees"><div class="panel-head"><div><h2>Attendee registrations</h2><p class="small">Search and filter demo registrations.</p></div><button id="export" class="btn">↓ Download Excel</button></div>
+        <div class="toolbar"><input id="search" type="search" placeholder="Search name, email or phone..." aria-label="Search registrations"><select id="filter" aria-label="Filter by event"><option value="">All events</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>Attendee</th><th>Email address</th><th>Phone</th><th>Event</th><th>Registered at</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <div class="footer" id="tableCount"></div>
+      </section>
+      <p class="muted small">EventFlow · Demo workspace · Real admin features are available through the authenticated API.</p>
+    </div>
+  </main>
+</div>
+
+<dialog id="eventDialog" aria-labelledby="eventDialogTitle"><h2 id="eventDialogTitle">Create event</h2><form id="eventForm"><div class="field"><label for="eventName">Event name</label><input id="eventName" required maxlength="100"></div><div class="field"><label for="eventDate">Date</label><input id="eventDate" type="date"></div><div class="field"><label for="eventLocation">Location</label><input id="eventLocation" maxlength="100"></div><p class="error" id="eventError" role="alert"></p><div class="actions"><button type="button" class="btn" data-close="eventDialog">Cancel</button><button class="btn primary" type="submit">Save event</button></div></form></dialog>
+<dialog id="deleteDialog" aria-labelledby="deleteTitle"><h2 id="deleteTitle">Delete event?</h2><p id="deleteText"></p><p class="muted">Only events without registrations can be deleted.</p><div class="actions"><button class="btn" data-close="deleteDialog">Cancel</button><button class="btn danger" id="deleteConfirm">Delete event</button></div></dialog>
+<dialog id="signupDialog" aria-labelledby="signupTitle"><h2 id="signupTitle">Demo registration</h2><p id="signupEvent" class="muted"></p><form id="signupForm"><div class="notice small">Use fictional information only. This registration stays in your demo session.</div><div class="field"><label for="guestName">Full name</label><input id="guestName" placeholder="Demo Attendee" required minlength="2" maxlength="100"></div><div class="field"><label for="guestEmail">Email</label><input id="guestEmail" type="email" placeholder="attendee@example.com" required maxlength="160"></div><div class="field"><label for="guestPhone">Phone (optional)</label><input id="guestPhone" type="tel" placeholder="2145550101" maxlength="15"></div><label class="check"><input type="checkbox" id="guestConsent" required><span>I agree to be contacted about future events.</span></label><p class="error" id="signupError" role="alert"></p><div class="actions"><button class="btn" type="button" data-close="signupDialog">Cancel</button><button class="btn primary" type="submit">Complete registration</button></div></form></dialog>
+<dialog id="qrDialog" aria-labelledby="qrTitle"><h2 id="qrTitle">Event QR code</h2><p class="muted" id="qrEvent"></p><img id="qrImage" class="qr" alt="Scannable demo QR code"><p class="link-text" id="qrLink"></p><p class="muted small" id="qrNote">Scanning opens the sample demo registration on that device. Demo records are not shared between devices.</p><div class="actions"><button class="btn" data-close="qrDialog">Close</button><button id="qrSignup" class="btn primary">Try registration here</button></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const seedEvents=[
+{id:1,name:"Software Development Bootcamp",date:"2027-01-15",location:"Dallas, Texas"},
+{id:2,name:"Tech Career Networking Event",date:"2027-02-05",location:"Frisco, Texas"},
+{id:3,name:"AI and Technology Workshop",date:"2027-02-15",location:"Denton, Texas"},
+{id:4,name:"Developer Community Meetup",date:"2027-03-01",location:"Dallas, Texas"}
+];
+const seedPeople=[
+["Alex Morgan","alex@example.com","2145550101",1],["Jordan Lee","jordan@example.com","2145550102",1],
+["Taylor Parker","taylor@example.com","2145550103",1],["Casey Reed","casey@example.com","2145550104",2],
+["Morgan Chen","morgan@example.com","2145550105",2],["Jamie Ellis","jamie@example.com","",3],
+["Riley Quinn","riley@example.com","2145550106",1],["Jordan Lee","jordan@example.com","2145550102",3]
+];
+let events, signups, nextId, editingId, activeId, toastTimer;
+function seed(){events=seedEvents.map(e=>({...e}));signups=seedPeople.map((p,i)=>({name:p[0],email:p[1],phone:p[2],eventId:p[3],signedUp:"2026-12-"+String(10+i).padStart(2,"0")+" 10:30"}));nextId=5;}
+seed();
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+function button(text,cls,fn){const b=el("button","btn "+cls,text);b.type="button";b.addEventListener("click",fn);return b;}
+function notice(msg){clearTimeout(toastTimer);$("toast").textContent=msg;$("toast").hidden=false;toastTimer=setTimeout(()=>$("toast").hidden=true,4500);}
+function eventById(id){return events.find(e=>e.id===id);}
+function count(id){return signups.filter(s=>s.eventId===id).length;}
+function showDemo(){ $("login").hidden=true;$("app").hidden=false;render();window.scrollTo(0,0);}
+$("enter").onclick=showDemo;
+$("logout").onclick=()=>{seed();$("app").hidden=true;$("login").hidden=false;$("search").value="";$("filter").value="";window.scrollTo(0,0);};
+$("reset").onclick=()=>{if(confirm("Reset all temporary demo changes?")){seed();$("search").value="";$("filter").value="";render();notice("Sample data restored.");}};
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",() => $(b.dataset.close).close()));
+function render(){
+ $("eventCount").textContent=events.length;$("peopleCount").textContent=new Set(signups.map(s=>s.email)).size;$("signupCount").textContent=signups.length;
+ const previous=$("filter").value;$("filter").replaceChildren(new Option("All events",""));
+ const chart=$("chart"),list=$("eventList");chart.replaceChildren();list.replaceChildren();
+ const max=Math.max(1,...events.map(e=>count(e.id)));
+ [...events].sort((a,b)=>count(b.id)-count(a.id)).forEach(e=>{
+   const row=el("div","chart-row"),track=el("div","track"),fill=el("div","fill");
+   fill.style.width=count(e.id)/max*100+"%";track.setAttribute("aria-hidden","true");track.append(fill);row.append(el("span","",e.name),track,el("span","count",count(e.id)));chart.append(row);
+ });
+ events.forEach(e=>{
+   $("filter").append(new Option(e.name,String(e.id)));
+   const card=el("article","card"),top=el("div","event-top");
+   top.append(el("span","event-symbol","▦"),el("span","pill",count(e.id)+" registration"+(count(e.id)===1?"":"s")));
+   const actions=el("div","event-actions");
+   const remove=button("Delete","danger",()=>openDelete(e.id));remove.disabled=count(e.id)>0;if(remove.disabled)remove.title="Registrations exist";
+   actions.append(button("QR code","",()=>openQR(e.id)),button("Registration","primary",()=>openSignup(e.id)),button("Edit","",()=>openEvent(e.id)),remove);
+   card.append(top,el("h3","",e.name),el("p","muted small",e.date||"Date not specified"),el("p","muted small",e.location||"Location not specified"),actions);list.append(card);
+ });
+ if(!events.length){chart.append(el("p","empty","No events yet."));list.append(el("p","empty","Create an event to start."));}
+ if([...$("filter").options].some(o=>o.value===previous))$("filter").value=previous;
+ renderRows();
+}
+function selectedRows(search=true){
+ const id=$("filter").value,q=search?$("search").value.toLowerCase().trim():"";
+ return [...signups].reverse().filter(s=>(!id||String(s.eventId)===id)&&[s.name,s.email,s.phone].some(v=>v.toLowerCase().includes(q)));
+}
+function renderRows(){
+ const rows=selectedRows();$("rows").replaceChildren();
+ rows.forEach(s=>{const tr=el("tr"),nameCell=el("td"),person=el("div","person"),initials=s.name.trim().split(/\s+/).slice(0,2).map(w=>w[0].toUpperCase()).join("");person.append(el("span","avatar",initials),el("span","",s.name));nameCell.append(person);tr.append(nameCell);[s.email,s.phone||"—",eventById(s.eventId)?.name||"",s.signedUp].forEach(v=>tr.append(el("td","",v)));$("rows").append(tr)});
+ $("tableCount").textContent=rows.length?rows.length+" registration(s) shown · Export includes all matching event records.":"No matching registrations.";
+}
+$("search").oninput=renderRows;$("filter").onchange=renderRows;
+function openEvent(id=null){editingId=id;const e=eventById(id);$("eventDialogTitle").textContent=e?"Edit event":"Create event";$("eventName").value=e?.name||"";$("eventDate").value=e?.date||"";$("eventLocation").value=e?.location||"";$("eventError").textContent="";$("eventDialog").showModal();}
+$("newEvent").onclick=()=>openEvent();
+$("eventForm").onsubmit=e=>{e.preventDefault();const name=$("eventName").value.trim();if(!name){$("eventError").textContent="Enter an event name.";return;}const values={name,date:$("eventDate").value,location:$("eventLocation").value.trim()};if(editingId===null){if(events.length>=30){$("eventError").textContent="The demo supports up to 30 events.";return;}events.push({id:nextId++,...values});}else Object.assign(eventById(editingId),values);$("eventDialog").close();render();notice("Event saved.");};
+function openDelete(id){if(count(id))return;activeId=id;$("deleteText").textContent='Delete "'+eventById(id).name+'"?';$("deleteDialog").showModal();}
+$("deleteConfirm").onclick=()=>{if(count(activeId))return;events=events.filter(e=>e.id!==activeId);$("deleteDialog").close();render();notice("Event deleted.");};
+function openSignup(id){const e=eventById(id);if(!e){notice("This temporary event is not available in this browser.");return;}activeId=id;$("signupEvent").textContent=e.name+" · "+(e.date||"Date to be announced");$("signupForm").reset();$("signupError").textContent="";$("signupDialog").showModal();}
+$("signupForm").onsubmit=e=>{e.preventDefault();const name=$("guestName").value.trim(),email=$("guestEmail").value.trim().toLowerCase(),phone=$("guestPhone").value.trim();if(name.length<2||!email.endsWith("@example.com")||(phone&&!/^[0-9+\-() ]{7,15}$/.test(phone))){$("signupError").textContent="Use a fictional name, an @example.com email and a valid phone format.";return;}if(signups.some(s=>s.eventId===activeId&&s.email===email)){$("signupError").textContent="This attendee is already registered for this event.";return;}if(signups.length>=200){$("signupError").textContent="Demo registration limit reached. Reset the sample data to continue.";return;}signups.push({name,email,phone,eventId:activeId,signedUp:new Date().toISOString().slice(0,16).replace("T"," ")});$("signupDialog").close();render();notice("Registration successful.");};
+function openQR(id){activeId=id;const e=eventById(id);$("qrEvent").textContent=e.name;$("qrNote").textContent=id<=4?"Scan to open this sample event on another device. Demo data is not shared between devices.":"This event exists only in your current session. The QR opens the demo entry page on a different device.";$("qrImage").src="/demo/qr/"+id;$("qrLink").textContent=location.origin+"/demo"+(id<=4?"?event="+id:"");$("qrDialog").showModal();}
+$("qrImage").onerror=()=>{$("qrNote").textContent="Could not load the QR image. You can still try registration here.";};
+$("qrSignup").onclick=()=>{$("qrDialog").close();openSignup(activeId);};
+// Build a real .xlsx using uncompressed ZIP entries and inline text cells.
+const encoder=new TextEncoder();
+function xml(s){return String(s??"").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");}
+function crc32(bytes){let c=0xffffffff;for(const b of bytes){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^0xffffffff)>>>0;}
+function zip(files){const chunks=[],central=[];let offset=0,centralSize=0;for(const [path,body] of Object.entries(files)){const n=encoder.encode(path),b=encoder.encode(body),crc=crc32(b),h=new Uint8Array(30),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(12,33,true);v.setUint32(14,crc,true);v.setUint32(18,b.length,true);v.setUint32(22,b.length,true);v.setUint16(26,n.length,true);chunks.push(h,n,b);const d=new Uint8Array(46),w=new DataView(d.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(14,33,true);w.setUint32(16,crc,true);w.setUint32(20,b.length,true);w.setUint32(24,b.length,true);w.setUint16(28,n.length,true);w.setUint32(42,offset,true);central.push(d,n);centralSize+=d.length+n.length;offset+=h.length+n.length+b.length;}const end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,Object.keys(files).length,true);v.setUint16(10,Object.keys(files).length,true);v.setUint32(12,centralSize,true);v.setUint32(16,offset,true);return new Blob([...chunks,...central,end],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});}
+function workbook(rows){const ns="http://schemas.openxmlformats.org/spreadsheetml/2006/main",rns="http://schemas.openxmlformats.org/officeDocument/2006/relationships",pns="http://schemas.openxmlformats.org/package/2006/relationships";const sheet=rows.map((row,i)=>'<row r="'+(i+1)+'">'+row.map((x,j)=>'<c r="'+String.fromCharCode(65+j)+(i+1)+'" t="inlineStr"'+(i===0?' s="1"':'')+'><is><t xml:space="preserve">'+xml(x)+'</t></is></c>').join("")+'</row>').join("");return zip({
+"[Content_Types].xml":'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+"_rels/.rels":'<Relationships xmlns="'+pns+'"><Relationship Id="rId1" Type="'+rns+'/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+"xl/workbook.xml":'<workbook xmlns="'+ns+'" xmlns:r="'+rns+'"><sheets><sheet name="Demo signups" sheetId="1" r:id="rId1"/></sheets></workbook>',
+"xl/_rels/workbook.xml.rels":'<Relationships xmlns="'+pns+'"><Relationship Id="rId1" Type="'+rns+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+rns+'/styles" Target="styles.xml"/></Relationships>',
+"xl/styles.xml":'<styleSheet xmlns="'+ns+'"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2563EB"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFill="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+"xl/worksheets/sheet1.xml":'<worksheet xmlns="'+ns+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+[25,32,18,35,22].map((width,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+width+'" customWidth="1"/>').join("")+'</cols><sheetData>'+sheet+'</sheetData><autoFilter ref="A1:E'+rows.length+'"/></worksheet>'
+});}
+$("export").onclick=()=>{const rows=[["Name","Email","Phone","Event","Signed up"],...selectedRows(false).map(s=>[s.name,s.email,s.phone,eventById(s.eventId)?.name||"",s.signedUp])];const url=URL.createObjectURL(workbook(rows));const a=el("a");a.href=url;a.download="eventflow-demo-signups.xlsx";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+const linkedEvent=Number(new URLSearchParams(location.search).get("event"));if(linkedEvent>=1&&linkedEvent<=4&&eventById(linkedEvent)){showDemo();openSignup(linkedEvent);}
+</script>
+</body>
+</html>

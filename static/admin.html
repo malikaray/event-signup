@@ -1,325 +1,2113 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin Dashboard</title>
-  <style>
-    [hidden] { display: none !important; }
-    body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; color: #111; }
-    .wrap { max-width: 960px; margin: 0 auto; }
-    .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.1); margin-bottom: 20px; }
-    h1 { margin-top: 0; font-size: 22px; }
-    h2 { margin-top: 0; font-size: 17px; }
-    input, select { padding: 9px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
-    button { padding: 9px 14px; background: #2563eb; color: white; border: none; border-radius: 6px; font-size: 14px; cursor: pointer; }
-    button.secondary { background: #e5e7eb; color: #111; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .stats { display: flex; gap: 14px; flex-wrap: wrap; }
-    .stat { flex: 1; min-width: 140px; background: #eff6ff; padding: 14px; border-radius: 8px; }
-    .stat b { font-size: 26px; display: block; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
-    th { background: #f9fafb; }
-    ul { padding-left: 18px; }
-    li { margin-bottom: 6px; }
-    .err { color: #b91c1c; font-size: 14px; }
-    .ok { color: #15803d; font-size: 14px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventFlow | Management Dashboard</title>
+
+    <style>
+        :root {
+            --navy: #0f172a;
+            --blue: #2563eb;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --background: #f8fafc;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont,
+                         "Segoe UI", sans-serif;
+            color: var(--navy);
+            background: var(--background);
+            font-size: 14px;
+        }
+
+        a {
+            color: var(--blue);
+            text-decoration: none;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        button, a, input, select {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        button:focus-visible, a:focus-visible,
+        input:focus-visible, select:focus-visible {
+            outline: 3px solid #93c5fd;
+            outline-offset: 3px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -.8px;
+            color: inherit;
+        }
+
+        .logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            background: var(--blue);
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .logo svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .btn {
+            border: 1px solid transparent;
+            border-radius: 8px;
+            padding: 11px 17px;
+            font-weight: 600;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: background .2s;
+        }
+
+        .primary {
+            color: white;
+            background: var(--blue);
+        }
+
+        .primary:hover {
+            background: #1d4ed8;
+        }
+
+        .secondary {
+            color: #334155;
+            background: white;
+            border-color: var(--border);
+        }
+
+        .secondary:hover {
+            background: #f1f5f9;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+        }
+
+        /* Login */
+
+        .login-layout {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .login-branding {
+            background:
+                radial-gradient(ellipse at bottom left,
+                    #1d4ed8, transparent 65%),
+                #0f172a;
+            color: white;
+            padding: 48px 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .login-branding h1 {
+            font-size: clamp(35px, 4vw, 56px);
+            line-height: 1.15;
+            letter-spacing: -2px;
+            max-width: 560px;
+            margin: 20px 0;
+        }
+
+        .login-branding p {
+            color: #cbd5e1;
+            line-height: 1.8;
+            max-width: 450px;
+            font-size: 16px;
+        }
+
+        .login-features {
+            display: grid;
+            gap: 16px;
+            margin-top: 35px;
+        }
+
+        .login-feature {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #e2e8f0;
+        }
+
+        .check {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #ffffff20;
+            color: #bfdbfe;
+            display: grid;
+            place-items: center;
+        }
+
+        .login-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            background: white;
+        }
+
+        .login-form-wrap {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 45px;
+        }
+
+        .login-form-wrap h2 {
+            font-size: 32px;
+            letter-spacing: -1px;
+            margin: 0 0 8px;
+        }
+
+        .login-form-wrap > p {
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            min-height: 43px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 11px 13px;
+            background: white;
+            color: var(--navy);
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        .password-wrap {
+            position: relative;
+        }
+
+        .password-wrap input {
+            padding-right: 65px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .full-width {
+            width: 100%;
+        }
+
+        .login-note {
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 25px;
+            border: 1px solid var(--border);
+        }
+
+        .message {
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .err {
+            color: #b91c1c;
+        }
+
+        .ok {
+            color: #15803d;
+        }
+
+        /* Dashboard layout */
+
+        .app-layout {
+            display: grid;
+            grid-template-columns: 245px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: var(--navy);
+            color: white;
+            padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .sidebar .brand {
+            padding: 0 8px;
+            margin-bottom: 45px;
+        }
+
+        .nav-label {
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            padding: 0 12px;
+            margin: 15px 0 12px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #cbd5e1;
+            padding: 13px 14px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .nav-item svg {
+            width: 19px;
+            height: 19px;
+            flex-shrink: 0;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: #ffffff12;
+            color: white;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .sidebar-account {
+            display: flex;
+            gap: 11px;
+            align-items: center;
+            padding: 16px 8px;
+            border-top: 1px solid #ffffff20;
+        }
+
+        .account-avatar {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            background: #1e40af;
+            border-radius: 50%;
+            font-weight: 700;
+            color: white;
+        }
+
+        .sidebar-account small {
+            display: block;
+            color: #94a3b8;
+            margin-top: 3px;
+        }
+
+        .logout {
+            color: #cbd5e1;
+            border: 1px solid #ffffff25;
+            background: transparent;
+            width: 100%;
+        }
+
+        .logout:hover {
+            background: #ffffff12;
+        }
+
+        .workspace {
+            min-width: 0;
+        }
+
+        .topbar {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 19px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .breadcrumb strong {
+            color: var(--navy);
+        }
+
+        .connection {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .connection-dot {
+            width: 8px;
+            height: 8px;
+            background: #94a3b8;
+            border-radius: 50%;
+        }
+
+        .connection-dot.connected {
+            background: #22c55e;
+        }
+
+        .content {
+            padding: 32px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .page-heading h1 {
+            font-size: 29px;
+            letter-spacing: -.9px;
+            margin: 0 0 6px;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-icon {
+            display: grid;
+            place-items: center;
+            width: 39px;
+            height: 39px;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .stat-icon svg {
+            width: 21px;
+            height: 21px;
+        }
+
+        .stat-number {
+            display: block;
+            font-size: 35px;
+            font-weight: 750;
+            letter-spacing: -1px;
+            margin: 14px 0 5px;
+        }
+
+        .stat-card small {
+            color: var(--muted);
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            scroll-margin-top: 24px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 22px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-header h2 {
+            font-size: 17px;
+            margin: 0 0 5px;
+        }
+
+        .panel-header p {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .panel-body {
+            padding: 24px;
+        }
+
+        /* Real registration chart */
+
+        .chart-row {
+            display: grid;
+            grid-template-columns: minmax(100px, 1fr) 2fr 35px;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .chart-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .chart-name {
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .chart-track {
+            background: #eff6ff;
+            height: 16px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .chart-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb, #60a5fa);
+            border-radius: 5px;
+        }
+
+        .chart-count {
+            text-align: right;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        /* Event creation */
+
+        .event-form {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr 1.3fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .event-form .field {
+            margin-bottom: 0;
+        }
+
+        .event-form button {
+            min-height: 43px;
+        }
+
+        /* Event cards */
+
+        .event-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+            gap: 16px;
+        }
+
+        .event-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .event-card h3 {
+            font-size: 16px;
+            margin: 15px 0 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .event-card p {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 5px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .event-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .event-symbol {
+            width: 37px;
+            height: 37px;
+            display: grid;
+            place-items: center;
+            background: #eff6ff;
+            color: var(--blue);
+            border-radius: 9px;
+            font-size: 20px;
+        }
+
+        .event-count {
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .event-actions .btn {
+            font-size: 12px;
+            padding: 8px 11px;
+            flex: 1;
+        }
+
+        /* Attendee table */
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 24px;
+        }
+
+        .toolbar input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .toolbar select {
+            width: auto;
+            max-width: 100%;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 13px;
+        }
+
+        th {
+            text-align: left;
+            background: #f8fafc;
+            color: var(--muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            font-weight: 650;
+        }
+
+        th, td {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .person {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .person-avatar {
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 50%;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .table-footer {
+            padding: 16px 24px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 16px;
+            color: var(--muted);
+        }
+
+        .notice {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            padding: 12px;
+        }
+
+        @media (max-width: 1100px) {
+            .event-form {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .content {
+                padding: 24px;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .login-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .login-branding {
+                padding: 30px;
+                gap: 25px;
+            }
+
+            .login-branding h1 {
+                font-size: 32px;
+            }
+
+            .login-features,
+            .branding-footer {
+                display: none;
+            }
+
+            .login-content {
+                padding: 35px 24px;
+            }
+
+            .app-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+                height: auto;
+                padding: 18px;
+            }
+
+            .sidebar .brand {
+                margin-bottom: 15px;
+            }
+
+            .sidebar nav {
+                display: flex;
+                flex-wrap: wrap;
+            }
+
+            .nav-label {
+                display: none;
+            }
+
+            .nav-item {
+                font-size: 12px;
+                padding: 9px;
+            }
+
+            .sidebar-bottom {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 15px;
+            }
+
+            .sidebar-account {
+                border: 0;
+            }
+
+            .logout {
+                width: auto;
+            }
+
+            .topbar {
+                padding: 16px 20px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .content {
+                padding: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .event-form {
+                grid-template-columns: 1fr;
+            }
+
+            .panel-body,
+            .panel-header,
+            .toolbar {
+                padding: 16px;
+            }
+
+            .toolbar input,
+            .toolbar select,
+            .toolbar button {
+                width: 100%;
+            }
+
+            .chart-row {
+                grid-template-columns: 1fr 1fr 25px;
+                gap: 8px;
+            }
+
+            .page-heading h1 {
+                font-size: 25px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                scroll-behavior: auto !important;
+                transition: none !important;
+            }
+        }
+        /* Event management dialogs */
+        .event-management {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .event-management .btn { font-size: 12px; padding: 8px 11px; }
+        .danger { background: #fff; color: #b91c1c; border-color: #fecaca; }
+        .danger:hover:not(:disabled) { background: #fef2f2; }
+        .danger:disabled { cursor: not-allowed; }
+        .danger-solid { background: #b91c1c; color: white; }
+        .danger-solid:hover { background: #991b1b; }
+        .event-dialog {
+            width: min(460px, calc(100% - 32px));
+            max-height: calc(100vh - 32px);
+            overflow: auto;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 26px;
+            color: var(--navy);
+            box-shadow: 0 24px 70px rgba(15, 23, 42, .2);
+        }
+        .event-dialog::backdrop { background: rgba(15, 23, 42, .58); }
+        .event-dialog h2 { font-size: 22px; margin: 0 0 6px; letter-spacing: -.5px; }
+        .dialog-intro { color: var(--muted); margin: 0 0 22px; line-height: 1.6; overflow-wrap: anywhere; }
+        .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+        .dialog-message { color: #b91c1c; line-height: 1.6; }
+        .dialog-message:empty { display: none; }
+        .event-notice {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 20;
+            max-width: min(380px, calc(100vw - 48px));
+            border: 1px solid #bbf7d0;
+            background: #f0fdf4;
+            color: #166534;
+            padding: 14px 18px;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, .12);
+            overflow-wrap: anywhere;
+        }
+        .event-notice.error { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    </style>
 </head>
+
 <body>
-<div class="wrap">
 
-  <!-- Login -->
-  <div id="login" class="card" style="max-width:380px;margin:60px auto;">
-    <h1>Admin login</h1>
-    <form id="loginForm">
-      <div class="row" style="flex-direction:column;align-items:stretch;">
-        <input id="user" placeholder="Username" autocomplete="username" required>
-        <input id="pass" type="password" placeholder="Password" autocomplete="current-password" required>
-        <button type="submit">Log in</button>
-      </div>
-    </form>
-    <p id="loginMsg" class="err"></p>
-  </div>
+<!-- Reusable icons -->
+<svg xmlns="http://www.w3.org/2000/svg"
+     style="display:none" aria-hidden="true">
+    <symbol id="icon-logo" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/>
+        <path d="M14 14h3v3h4v4h-7z"/>
+    </symbol>
 
-  <!-- Dashboard -->
-  <div id="app" hidden>
-    <div class="card row" style="justify-content:space-between;">
-      <h1 style="margin:0;">Event Dashboard</h1>
-      <button class="secondary" id="logoutBtn">Log out</button>
+    <symbol id="icon-grid" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/>
+    </symbol>
+
+    <symbol id="icon-calendar" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="16" rx="2"/>
+        <path d="M7 3v4m10-4v4M3 10h18"/>
+    </symbol>
+
+    <symbol id="icon-users" viewBox="0 0 24 24">
+        <circle cx="9" cy="7" r="3"/>
+        <path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/>
+    </symbol>
+
+    <symbol id="icon-chart" viewBox="0 0 24 24">
+        <path d="M3 3v18h18M7 17v-5m5 5V7m5 10v-7"/>
+    </symbol>
+
+    <symbol id="icon-code" viewBox="0 0 24 24">
+        <path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/>
+    </symbol>
+
+    <symbol id="icon-home" viewBox="0 0 24 24">
+        <path d="m3 10 9-7 9 7v11H3zM9 21v-8h6v8"/>
+    </symbol>
+</svg>
+
+<!-- LOGIN PAGE -->
+
+<section id="login" class="login-layout">
+
+    <div class="login-branding">
+
+        <a href="/" class="brand">
+            <span class="logo">
+                <svg fill="none" stroke="currentColor" stroke-width="2">
+                    <use href="#icon-logo"/>
+                </svg>
+            </span>
+            EventFlow
+        </a>
+
+        <div>
+            <span class="eyebrow" style="color:#93c5fd">
+                Event Management Workspace
+            </span>
+
+            <h1>Every event.<br>One workspace.</h1>
+
+            <p>
+                Manage your events, track registrations,
+                and organize attendee information from
+                one centralized platform.
+            </p>
+
+            <div class="login-features">
+                <div class="login-feature">
+                    <span class="check">&#10003;</span>
+                    Event-specific QR codes
+                </div>
+
+                <div class="login-feature">
+                    <span class="check">&#10003;</span>
+                    Centralized attendee management
+                </div>
+
+                <div class="login-feature">
+                    <span class="check">&#10003;</span>
+                    Registration statistics and Excel export
+                </div>
+            </div>
+        </div>
+
+        <small class="branding-footer" style="color:#94a3b8">
+            EventFlow &copy; 2026
+        </small>
     </div>
 
-    <div class="card">
-      <h2>Overview</h2>
-      <div class="stats">
-        <div class="stat"><b id="statPeople">0</b>Unique contacts</div>
-        <div class="stat"><b id="statSignups">0</b>Total signups</div>
-      </div>
+    <div class="login-content">
+
+        <div class="login-form-wrap">
+
+            <a href="/" class="back-link">
+                &#8592; Back to homepage
+            </a>
+
+            <h2>Welcome back</h2>
+
+            <p>Sign in to access your event management dashboard.</p>
+
+            <form id="loginForm">
+
+                <div class="field">
+                    <label for="user">Username</label>
+                    <input id="user"
+                           placeholder="Enter your username"
+                           autocomplete="username"
+                           required>
+                </div>
+
+                <div class="field">
+                    <label for="pass">Password</label>
+
+                    <div class="password-wrap">
+                        <input id="pass"
+                               type="password"
+                               placeholder="Enter your password"
+                               autocomplete="current-password"
+                               required>
+
+                        <button id="togglePassword"
+                                class="password-toggle"
+                                type="button"
+                                aria-controls="pass"
+                                aria-pressed="false">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <button id="loginBtn"
+                        type="submit"
+                        class="btn primary full-width">
+                    Sign in
+                </button>
+
+            </form>
+
+            <p id="loginMsg"
+               class="message err"
+               role="alert"></p>
+
+            <div class="login-note">
+                <strong>Administrator access</strong><br>
+                This workspace requires authorized credentials.
+                Visitors can explore the registration form
+                from the homepage.
+            </div>
+
+        </div>
     </div>
 
-    <div class="card">
-      <h2>Create an event</h2>
-      <form id="eventForm" class="row">
-        <input id="evName" placeholder="Event name" required>
-        <input id="evDate" type="date">
-        <input id="evLocation" placeholder="Location">
-        <button type="submit">Create</button>
-      </form>
-      <p id="evMsg"></p>
-    </div>
+</section>
 
-    <div class="card">
-      <h2>Events</h2>
-      <ul id="eventList"></ul>
-    </div>
+<!-- DASHBOARD -->
 
-    <div class="card">
-      <h2>Signups</h2>
-      <div class="row" style="margin-bottom:12px;">
-        <input id="search" placeholder="Search name, email, phone">
-        <select id="eventFilter">
-          <option value="">All events</option>
-        </select>
-        <button id="exportBtn">Download Excel</button>
-      </div>
+<div id="app" class="app-layout" hidden>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Phone</th>
-              <th>Event</th>
-              <th>Signed up</th>
-            </tr>
-          </thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
+    <aside class="sidebar">
 
-      <p id="empty" class="err" hidden>No signups found.</p>
-    </div>
-  </div>
+        <a href="/" class="brand">
+            <span class="logo">
+                <svg fill="none" stroke="currentColor" stroke-width="2">
+                    <use href="#icon-logo"/>
+                </svg>
+            </span>
+            EventFlow
+        </a>
+
+        <nav aria-label="Dashboard navigation">
+
+            <div class="nav-label">Workspace</div>
+
+            <a class="nav-item active" href="#overview">
+                <svg fill="none" stroke="currentColor" stroke-width="1.8">
+                    <use href="#icon-grid"/>
+                </svg>
+                Overview
+            </a>
+
+            <a class="nav-item" href="#events">
+                <svg fill="none" stroke="currentColor" stroke-width="1.8">
+                    <use href="#icon-calendar"/>
+                </svg>
+                Events
+            </a>
+
+            <a class="nav-item" href="#attendees">
+                <svg fill="none" stroke="currentColor" stroke-width="1.8">
+                    <use href="#icon-users"/>
+                </svg>
+                Attendees
+            </a>
+
+            <a class="nav-item" href="#analytics">
+                <svg fill="none" stroke="currentColor" stroke-width="1.8">
+                    <use href="#icon-chart"/>
+                </svg>
+                Analytics
+            </a>
+
+            <div class="nav-label">Resources</div>
+
+            <a class="nav-item" href="/">
+                <svg fill="none" stroke="currentColor" stroke-width="1.8">
+                    <use href="#icon-home"/>
+                </svg>
+                Homepage
+            </a>
+
+            <a class="nav-item"
+               href="/docs"
+               target="_blank"
+               rel="noopener noreferrer">
+                <svg fill="none" stroke="currentColor" stroke-width="1.8">
+                    <use href="#icon-code"/>
+                </svg>
+                API Documentation
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-account">
+                <div class="account-avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Management workspace</small>
+                </div>
+            </div>
+
+            <button id="logoutBtn" class="btn logout">
+                Sign out
+            </button>
+
+        </div>
+    </aside>
+
+    <main class="workspace">
+
+        <header class="topbar">
+            <div class="breadcrumb">
+                Workspace / <strong>Management</strong>
+            </div>
+
+            <div class="connection">
+                <span id="connectionDot" class="connection-dot"></span>
+                <span id="connectionText">Connecting</span>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <section id="overview">
+
+                <div class="page-heading">
+                    <div>
+                        <h1>Dashboard overview</h1>
+                        <p>Manage your events and track registrations.</p>
+                    </div>
+
+                    <div style="display:flex;gap:10px;flex-wrap:wrap">
+                        <button id="refreshBtn" class="btn secondary">
+                            Refresh
+                        </button>
+
+                        <a href="#create-event" class="btn primary">
+                            + Create event
+                        </a>
+                    </div>
+                </div>
+
+                <div id="dashboardMsg"
+                     class="notice"
+                     role="alert"
+                     hidden></div>
+
+                <div class="stats-grid">
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="muted">Total events</span>
+                            <span class="stat-icon">
+                                <svg fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <use href="#icon-calendar"/>
+                                </svg>
+                            </span>
+                        </div>
+
+                        <strong id="statEvents" class="stat-number">—</strong>
+                        <small>Events in your workspace</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="muted">Unique attendees</span>
+                            <span class="stat-icon">
+                                <svg fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <use href="#icon-users"/>
+                                </svg>
+                            </span>
+                        </div>
+
+                        <strong id="statPeople" class="stat-number">—</strong>
+                        <small>Distinct attendee records</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="muted">Total registrations</span>
+                            <span class="stat-icon">
+                                <svg fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <use href="#icon-chart"/>
+                                </svg>
+                            </span>
+                        </div>
+
+                        <strong id="statSignups" class="stat-number">—</strong>
+                        <small>Registrations across all events</small>
+                    </article>
+
+                </div>
+            </section>
+
+            <!-- Analytics -->
+
+            <section id="analytics" class="panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h2>Registrations by event</h2>
+                        <p>Registration totals from your database.</p>
+                    </div>
+                </div>
+
+                <div class="panel-body" id="eventChart">
+                    <p class="muted">Loading analytics...</p>
+                </div>
+
+            </section>
+
+            <!-- Create event -->
+
+            <section id="create-event" class="panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h2>Create a new event</h2>
+                        <p>Generate a dedicated registration page and QR code.</p>
+                    </div>
+                </div>
+
+                <div class="panel-body">
+
+                    <form id="eventForm" class="event-form">
+
+                        <div class="field">
+                            <label for="evName">Event name</label>
+                            <input id="evName"
+                                   placeholder="e.g. Technology Workshop"
+                                   required>
+                        </div>
+
+                        <div class="field">
+                            <label for="evDate">Event date</label>
+                            <input id="evDate" type="date">
+                        </div>
+
+                        <div class="field">
+                            <label for="evLocation">Location</label>
+                            <input id="evLocation"
+                                   placeholder="e.g. UNT Frisco">
+                        </div>
+
+                        <button id="createBtn"
+                                type="submit"
+                                class="btn primary">
+                            Create event
+                        </button>
+
+                    </form>
+
+                    <p id="evMsg" class="message" role="status"></p>
+
+                </div>
+            </section>
+
+            <!-- Events -->
+
+            <section id="events" class="panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h2>Your events</h2>
+                        <p>Access event registration pages and QR codes.</p>
+                    </div>
+                </div>
+
+                <div class="panel-body">
+                    <div id="eventList" class="event-grid"></div>
+                </div>
+
+            </section>
+
+            <!-- Attendees -->
+
+            <section id="attendees" class="panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h2>Attendee registrations</h2>
+                        <p>Search, filter and export registration records.</p>
+                    </div>
+
+                    <button id="exportBtn" class="btn secondary">
+                        &#8595; Download Excel
+                    </button>
+                </div>
+
+                <div class="toolbar">
+
+                    <input id="search"
+                           type="search"
+                           aria-label="Search attendees"
+                           placeholder="Search name, email or phone...">
+
+                    <select id="eventFilter"
+                            aria-label="Filter by event">
+                        <option value="">All events</option>
+                    </select>
+
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Attendee</th>
+                                <th scope="col">Email address</th>
+                                <th scope="col">Phone</th>
+                                <th scope="col">Event</th>
+                                <th scope="col">Registered at</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody"></tbody>
+                    </table>
+                </div>
+
+                <div id="empty" class="empty-state" hidden>
+                    No matching registrations found.
+                </div>
+
+                <div class="table-footer">
+                    <span id="rowCount">0 registrations</span>
+                    <span style="display:block;margin-top:5px">
+                        Excel export includes all registrations for the selected event.
+                    </span>
+                </div>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                EventFlow &copy; 2026 &middot; Event Management Platform
+            </footer>
+
+        </div>
+    </main>
 </div>
 
+<dialog id="editDialog" class="event-dialog" aria-labelledby="editTitle">
+    <h2 id="editTitle">Edit event</h2>
+    <p class="dialog-intro">Update the event details. Existing registrations and QR links stay unchanged.</p>
+    <form id="editForm">
+        <div class="field">
+            <label for="editName">Event name</label>
+            <input id="editName" required autofocus>
+        </div>
+        <div class="field">
+            <label for="editDate">Event date</label>
+            <input id="editDate" type="date">
+        </div>
+        <div class="field">
+            <label for="editLocation">Location</label>
+            <input id="editLocation">
+        </div>
+        <p id="editMsg" class="dialog-message" role="alert"></p>
+        <div class="dialog-actions">
+            <button id="cancelEdit" type="button" class="btn secondary">Cancel</button>
+            <button id="saveEdit" type="submit" class="btn primary">Save changes</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="deleteDialog" class="event-dialog" aria-labelledby="deleteTitle">
+    <h2 id="deleteTitle">Delete event?</h2>
+    <p id="deleteDescription" class="dialog-intro"></p>
+    <p class="dialog-intro">This permanently removes the event and its registration link. This action cannot be undone.</p>
+    <p id="deleteMsg" class="dialog-message" role="alert"></p>
+    <div class="dialog-actions">
+        <button id="cancelDelete" type="button" class="btn secondary" autofocus>Cancel</button>
+        <button id="confirmDelete" type="button" class="btn danger-solid">Delete event</button>
+    </div>
+</dialog>
+
+<div id="eventNotice" class="event-notice" role="status" hidden></div>
+
 <script>
-  let token = null;
-  const $ = (id) => document.getElementById(id);
+    let token = null;
+    let sessionVersion = 0;
+    let signupRequest = 0;
+    let timer;
+    let editingEvent = null;
+    let deletingEvent = null;
+    let noticeTimer;
 
-  async function api(path, options = {}) {
-    const res = await fetch(path, {
-      ...options,
-      headers: {
-        ...(options.headers || {}),
-        Authorization: "Bearer " + token
-      },
-    });
+    const $ = id => document.getElementById(id);
 
-    if (res.status === 401) {
-      logout();
-      throw new Error("Session expired");
+    function setConnection(connected) {
+        $("connectionDot").classList.toggle("connected", connected);
+        $("connectionText").textContent = connected
+            ? "Connected"
+            : "Not connected";
     }
 
-    return res;
-  }
-
-  function logout() {
-    token = null;
-    $("app").hidden = true;
-    $("login").hidden = false;
-    $("pass").value = "";
-  }
-
-  // ----- Login -----
-  $("loginForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    $("loginMsg").textContent = "";
-
-    const res = await fetch("/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded"
-      },
-      body: new URLSearchParams({
-        username: $("user").value,
-        password: $("pass").value
-      }),
-    });
-
-    if (!res.ok) {
-      $("loginMsg").textContent = "Wrong username or password";
-      return;
+    function showError(message) {
+        $("dashboardMsg").textContent = message;
+        $("dashboardMsg").hidden = false;
     }
 
-    token = (await res.json()).access_token;
-    $("login").hidden = true;
-    $("app").hidden = false;
-    loadAll();
-  });
-
-  $("logoutBtn").addEventListener("click", logout);
-
-  function loadAll() {
-    loadStats();
-    loadEvents();
-    loadSignups();
-  }
-
-  // ----- Stats -----
-  async function loadStats() {
-    const s = await (await api("/admin/stats")).json();
-    $("statPeople").textContent = s.total_people;
-    $("statSignups").textContent = s.total_signups;
-  }
-
-  // ----- Events -----
-  async function loadEvents() {
-    const res = await api("/admin/stats");
-    const { per_event } = await res.json();
-
-    const list = $("eventList");
-    list.replaceChildren();
-
-    const filter = $("eventFilter");
-    const current = filter.value;
-
-    filter.replaceChildren(new Option("All events", ""));
-
-    per_event.forEach((ev) => {
-      const li = document.createElement("li");
-
-      li.append(
-        document.createTextNode(
-          `${ev.name} (${ev.count} signups) `
-        )
-      );
-
-      const qr = document.createElement("a");
-      qr.href = `/events/${ev.id}/qr`;
-      qr.target = "_blank";
-      qr.textContent = "QR code";
-
-      const page = document.createElement("a");
-      page.href = `/signup/${ev.id}`;
-      page.target = "_blank";
-      page.textContent = "Signup page";
-
-      li.append(
-        qr,
-        document.createTextNode(" | "),
-        page
-      );
-
-      list.append(li);
-      filter.append(new Option(ev.name, ev.id));
-    });
-
-    filter.value = current;
-  }
-
-  $("eventForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    const date = $("evDate").value;
-
-    const res = await api("/events", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        name: $("evName").value,
-        date: date ? date + "T00:00:00" : null,
-        location: $("evLocation").value || null,
-      }),
-    });
-
-    $("evMsg").className = res.ok ? "ok" : "err";
-
-    $("evMsg").textContent = res.ok
-      ? "Event created."
-      : "Could not create event.";
-
-    if (res.ok) {
-      e.target.reset();
-      loadAll();
-    }
-  });
-
-  // ----- Signups table -----
-  async function loadSignups() {
-    const params = new URLSearchParams();
-
-    if ($("eventFilter").value) {
-      params.set("event_id", $("eventFilter").value);
+    function clearError() {
+        $("dashboardMsg").hidden = true;
+        $("dashboardMsg").textContent = "";
     }
 
-    if ($("search").value.trim()) {
-      params.set("q", $("search").value.trim());
+    async function api(path, options = {}) {
+        const version = sessionVersion;
+
+        const res = await fetch(path, {
+            ...options,
+            headers: {
+                ...(options.headers || {}),
+                Authorization: "Bearer " + token
+            }
+        });
+
+        if (version !== sessionVersion) {
+            throw new Error("Session changed");
+        }
+
+        if (res.status === 401) {
+            logout("Your session has expired. Please sign in again.");
+            throw new Error("Session expired");
+        }
+
+        return res;
     }
 
-    const rows = await (
-      await api("/admin/signups?" + params)
-    ).json();
+    async function getJSON(path) {
+        const res = await api(path);
 
-    const tbody = $("tbody");
-    tbody.replaceChildren();
+        if (!res.ok) {
+            throw new Error("Could not load data. Please try again.");
+        }
 
-    rows.forEach((r) => {
-      const tr = document.createElement("tr");
+        return res.json();
+    }
 
-      [
-        r.name,
-        r.email,
-        r.phone,
-        r.event,
-        r.signed_up
-      ].forEach((value) => {
-        const td = document.createElement("td");
-        td.textContent = value;
-        tr.append(td);
-      });
+    function logout(message = "") {
+        token = null;
+        sessionVersion++;
+        signupRequest++;
+        clearTimeout(timer);
+        clearTimeout(noticeTimer);
+        $("eventNotice").hidden = true;
+        $("editDialog").close();
+        $("deleteDialog").close();
+        editingEvent = null;
+        deletingEvent = null;
 
-      tbody.append(tr);
+        $("app").hidden = true;
+        $("login").hidden = false;
+        $("pass").value = "";
+        $("pass").type = "password";
+        $("togglePassword").textContent = "Show";
+        $("togglePassword").setAttribute("aria-pressed", "false");
+
+        $("tbody").replaceChildren();
+        $("eventList").replaceChildren();
+        $("eventChart").replaceChildren();
+        $("eventFilter").replaceChildren(new Option("All events", ""));
+        $("search").value = "";
+        $("eventForm").reset();
+        $("evMsg").textContent = "";
+        $("rowCount").textContent = "0 registrations";
+
+        ["statEvents", "statPeople", "statSignups"].forEach(id => {
+            $(id).textContent = "—";
+        });
+
+        clearError();
+        setConnection(false);
+
+        $("loginMsg").textContent = message;
+    }
+
+    $("togglePassword").addEventListener("click", () => {
+        const visible = $("pass").type === "password";
+
+        $("pass").type = visible ? "text" : "password";
+        $("togglePassword").textContent = visible ? "Hide" : "Show";
+        $("togglePassword").setAttribute("aria-pressed", String(visible));
     });
 
-    $("empty").hidden = rows.length > 0;
-  }
+    $("loginForm").addEventListener("submit", async e => {
+        e.preventDefault();
 
-  let timer;
+        $("loginMsg").textContent = "";
+        $("loginBtn").disabled = true;
+        $("loginBtn").textContent = "Signing in...";
 
-  $("search").addEventListener("input", () => {
-    clearTimeout(timer);
-    timer = setTimeout(loadSignups, 300);
-  });
+        try {
+            const res = await fetch("/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: new URLSearchParams({
+                    username: $("user").value,
+                    password: $("pass").value
+                })
+            });
 
-  $("eventFilter").addEventListener("change", loadSignups);
+            if (res.status === 429) {
+                $("loginMsg").textContent =
+                    "Too many login attempts. Please wait and try again.";
+                return;
+            }
 
-  // ----- Excel download -----
-  $("exportBtn").addEventListener("click", async () => {
-    const id = $("eventFilter").value;
+            if (!res.ok) {
+                $("loginMsg").textContent = res.status === 401
+                    ? "Incorrect username or password."
+                    : "Unable to sign in. Please try again.";
+                return;
+            }
 
-    const res = await api(
-      "/export" + (id ? "?event_id=" + id : "")
-    );
+            const data = await res.json();
 
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
+            if (!data.access_token) {
+                throw new Error("Missing access token");
+            }
 
-    const a = document.createElement("a");
-    a.href = url;
+            sessionVersion++;
+            token = data.access_token;
 
-    a.download = id
-      ? `signups-event-${id}.xlsx`
-      : "signups-all.xlsx";
+            $("pass").value = "";
+            $("login").hidden = true;
+            $("app").hidden = false;
 
-    a.click();
-    URL.revokeObjectURL(url);
-  });
+            window.scrollTo(0, 0);
+
+            await loadAll();
+
+        } catch (error) {
+            if (!token) {
+                $("loginMsg").textContent =
+                    "Unable to sign in. Please check your connection.";
+            }
+        } finally {
+            $("loginBtn").disabled = false;
+            $("loginBtn").textContent = "Sign in";
+        }
+    });
+
+    $("logoutBtn").addEventListener("click", () => logout());
+
+    async function loadAll() {
+        if (!token) return;
+
+        const version = sessionVersion;
+
+        clearError();
+        $("refreshBtn").disabled = true;
+        $("refreshBtn").textContent = "Refreshing...";
+
+        try {
+            const [stats, events] = await Promise.all([
+                getJSON("/admin/stats"),
+                getJSON("/events")
+            ]);
+
+            if (version !== sessionVersion) return;
+
+            $("statEvents").textContent = events.length;
+            $("statPeople").textContent = stats.total_people;
+            $("statSignups").textContent = stats.total_signups;
+
+            renderEvents(events, stats.per_event);
+            renderChart(stats.per_event);
+
+            await loadSignups();
+
+            if (version === sessionVersion) {
+                setConnection(true);
+            }
+
+        } catch (error) {
+            if (token && version === sessionVersion) {
+                setConnection(false);
+                showError(error.message);
+            }
+        } finally {
+            $("refreshBtn").disabled = false;
+            $("refreshBtn").textContent = "Refresh";
+        }
+    }
+
+    $("refreshBtn").addEventListener("click", loadAll);
+
+    function makeElement(tag, className, text) {
+        const element = document.createElement(tag);
+
+        if (className) element.className = className;
+
+        if (text !== undefined) {
+            element.textContent = text;
+        }
+
+        return element;
+    }
+
+    function renderChart(events) {
+        const chart = $("eventChart");
+        chart.replaceChildren();
+
+        if (!events.length) {
+            chart.append(
+                makeElement("p", "empty-state",
+                    "Create an event to start tracking registrations.")
+            );
+            return;
+        }
+
+        const max = Math.max(1, ...events.map(ev => ev.count));
+
+        const sorted = [...events].sort((a, b) => b.count - a.count);
+
+        sorted.forEach(ev => {
+            const row = makeElement("div", "chart-row");
+
+            const name = makeElement("div", "chart-name", ev.name);
+            const track = makeElement("div", "chart-track");
+            const fill = makeElement("div", "chart-fill");
+
+            fill.style.width = `${(ev.count / max) * 100}%`;
+
+            track.setAttribute("aria-hidden", "true");
+            track.append(fill);
+
+            const count = makeElement("div", "chart-count", ev.count);
+
+            row.append(name, track, count);
+            chart.append(row);
+        });
+    }
+
+    function renderEvents(events, counts) {
+        const list = $("eventList");
+        const filter = $("eventFilter");
+        const current = filter.value;
+
+        const countMap = new Map(
+            counts.map(ev => [String(ev.id), ev.count])
+        );
+
+        list.replaceChildren();
+        filter.replaceChildren(new Option("All events", ""));
+
+        if (!events.length) {
+            list.append(
+                makeElement("p", "empty-state", "No events created yet.")
+            );
+        }
+
+        events.forEach(ev => {
+            const count = countMap.get(String(ev.id)) || 0;
+
+            const card = makeElement("article", "event-card");
+            const top = makeElement("div", "event-card-top");
+
+            top.append(
+                makeElement("span", "event-symbol", "▦"),
+                makeElement("span", "event-count",
+                    `${count} registration${count === 1 ? "" : "s"}`)
+            );
+
+            const title = makeElement("h3", "", ev.name);
+
+            const date = makeElement(
+                "p", "",
+                ev.date ? String(ev.date).slice(0, 10) : "Date not specified"
+            );
+
+            const location = makeElement(
+                "p", "", ev.location || "Location not specified"
+            );
+
+            const actions = makeElement("div", "event-actions");
+
+            const qr = makeElement("a", "btn secondary", "QR code");
+            qr.href = `/events/${encodeURIComponent(ev.id)}/qr`;
+            qr.target = "_blank";
+            qr.rel = "noopener noreferrer";
+
+            const page = makeElement("a", "btn primary", "Registration");
+            page.href = `/signup/${encodeURIComponent(ev.id)}`;
+            page.target = "_blank";
+            page.rel = "noopener noreferrer";
+
+            actions.append(qr, page);
+
+            const management = makeElement("div", "event-management");
+            const edit = makeElement("button", "btn secondary", "Edit");
+            edit.type = "button";
+            edit.addEventListener("click", () => openEdit(ev));
+
+            const remove = makeElement("button", "btn danger", "Delete");
+            remove.type = "button";
+            remove.disabled = count > 0;
+            if (count > 0) {
+                remove.title = "Events with registrations cannot be deleted.";
+                remove.setAttribute("aria-label", "Delete unavailable: event has registrations");
+            }
+            remove.addEventListener("click", () => openDelete(ev));
+
+            management.append(edit, remove);
+            card.append(top, title, date, location, actions, management);
+            if (count > 0) {
+                card.append(makeElement("p", "", "Deletion unavailable while registrations exist."));
+            }
+            list.append(card);
+
+            filter.append(new Option(ev.name, ev.id));
+        });
+
+        if ([...filter.options].some(option => option.value === current)) {
+            filter.value = current;
+        }
+    }
+
+    function notifyEvent(message, error = false) {
+        clearTimeout(noticeTimer);
+        const notice = $("eventNotice");
+        notice.textContent = message;
+        notice.classList.toggle("error", error);
+        notice.hidden = false;
+        noticeTimer = setTimeout(() => { notice.hidden = true; }, 5000);
+    }
+
+    async function responseError(res, fallback) {
+        try {
+            const data = await res.json();
+            return typeof data.detail === "string" ? data.detail : fallback;
+        } catch {
+            return fallback;
+        }
+    }
+
+    function openEdit(event) {
+        if (!token) return;
+        editingEvent = event;
+        $("editName").value = event.name;
+        $("editDate").value = event.date ? String(event.date).slice(0, 10) : "";
+        $("editLocation").value = event.location || "";
+        $("editMsg").textContent = "";
+        $("editDialog").showModal();
+    }
+
+    $("cancelEdit").addEventListener("click", () => $("editDialog").close());
+
+    $("editForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        if (!token || !editingEvent) return;
+        const version = sessionVersion;
+        const event = editingEvent;
+        const name = $("editName").value.trim();
+        const date = $("editDate").value;
+        const originalDay = event.date ? String(event.date).slice(0, 10) : "";
+
+        $("editMsg").textContent = "";
+        if (!name) {
+            $("editMsg").textContent = "Please enter an event name.";
+            return;
+        }
+
+        $("saveEdit").disabled = true;
+        $("cancelEdit").disabled = true;
+        $("saveEdit").textContent = "Saving...";
+        try {
+            const res = await api("/events/" + encodeURIComponent(event.id), {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name,
+                    date: date === originalDay ? event.date || null : (date ? date + "T00:00:00" : null),
+                    location: $("editLocation").value.trim() || null
+                })
+            });
+            if (version !== sessionVersion) return;
+            if (!res.ok) throw new Error(await responseError(res, "Unable to update this event."));
+            $("editDialog").close();
+            notifyEvent("Event updated successfully.");
+            await loadAll();
+        } catch (error) {
+            if (token && version === sessionVersion) $("editMsg").textContent = error.message;
+        } finally {
+            $("saveEdit").disabled = false;
+            $("cancelEdit").disabled = false;
+            $("saveEdit").textContent = "Save changes";
+        }
+    });
+
+    function openDelete(event) {
+        if (!token) return;
+        deletingEvent = event;
+        $("deleteDescription").textContent = 'Delete "' + event.name + '"?';
+        $("deleteMsg").textContent = "";
+        $("deleteDialog").showModal();
+    }
+
+    $("cancelDelete").addEventListener("click", () => $("deleteDialog").close());
+
+    $("confirmDelete").addEventListener("click", async () => {
+        if (!token || !deletingEvent) return;
+        const version = sessionVersion;
+        const event = deletingEvent;
+        $("deleteMsg").textContent = "";
+        $("confirmDelete").disabled = true;
+        $("cancelDelete").disabled = true;
+        $("confirmDelete").textContent = "Deleting...";
+        try {
+            const res = await api("/events/" + encodeURIComponent(event.id), { method: "DELETE" });
+            if (version !== sessionVersion) return;
+            if (!res.ok) throw new Error(await responseError(res, "Unable to delete this event."));
+            $("deleteDialog").close();
+            notifyEvent("Event deleted successfully.");
+            await loadAll();
+        } catch (error) {
+            if (token && version === sessionVersion) $("deleteMsg").textContent = error.message;
+        } finally {
+            $("confirmDelete").disabled = false;
+            $("cancelDelete").disabled = false;
+            $("confirmDelete").textContent = "Delete event";
+        }
+    });
+
+    $("editDialog").addEventListener("cancel", e => {
+        if ($("saveEdit").disabled) e.preventDefault();
+    });
+    $("deleteDialog").addEventListener("cancel", e => {
+        if ($("confirmDelete").disabled) e.preventDefault();
+    });
+
+    $("eventForm").addEventListener("submit", async e => {
+        e.preventDefault();
+
+        if (!token) return;
+
+        const version = sessionVersion;
+        const date = $("evDate").value;
+        const name = $("evName").value.trim();
+
+        $("evMsg").textContent = "";
+
+        if (!name) {
+            $("evMsg").className = "message err";
+            $("evMsg").textContent = "Please enter an event name.";
+            return;
+        }
+
+        $("createBtn").disabled = true;
+        $("createBtn").textContent = "Creating...";
+
+        try {
+            const res = await api("/events", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    name: name,
+                    date: date ? date + "T00:00:00" : null,
+                    location: $("evLocation").value.trim() || null
+                })
+            });
+
+            if (version !== sessionVersion) return;
+
+            $("evMsg").className = res.ok
+                ? "message ok"
+                : "message err";
+
+            $("evMsg").textContent = res.ok
+                ? "Event created successfully."
+                : "Could not create event. Please check the details.";
+
+            if (res.ok) {
+                e.target.reset();
+                await loadAll();
+            }
+
+        } catch (error) {
+            if (token && version === sessionVersion) {
+                $("evMsg").className = "message err";
+                $("evMsg").textContent = error.message;
+            }
+        } finally {
+            $("createBtn").disabled = false;
+            $("createBtn").textContent = "Create event";
+        }
+    });
+
+    async function loadSignups() {
+        if (!token) return;
+
+        const request = ++signupRequest;
+        const version = sessionVersion;
+        const params = new URLSearchParams();
+
+        if ($("eventFilter").value) {
+            params.set("event_id", $("eventFilter").value);
+        }
+
+        if ($("search").value.trim()) {
+            params.set("q", $("search").value.trim());
+        }
+
+        try {
+            const rows = await getJSON("/admin/signups?" + params);
+
+            if (request !== signupRequest ||
+                version !== sessionVersion) return;
+
+            const tbody = $("tbody");
+            tbody.replaceChildren();
+
+            rows.forEach(r => {
+                const tr = document.createElement("tr");
+                const nameCell = document.createElement("td");
+
+                const person = makeElement("div", "person");
+
+                const initials = String(r.name || "?")
+                    .trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map(word => word.charAt(0).toUpperCase())
+                    .join("");
+
+                person.append(
+                    makeElement("span", "person-avatar", initials),
+                    makeElement("span", "", r.name)
+                );
+
+                nameCell.append(person);
+                tr.append(nameCell);
+
+                [
+                    r.email,
+                    r.phone || "—",
+                    r.event,
+                    r.signed_up
+                ].forEach(value => {
+                    tr.append(makeElement("td", "", value));
+                });
+
+                tbody.append(tr);
+            });
+
+            $("empty").hidden = rows.length > 0;
+
+            $("rowCount").textContent =
+                `${rows.length} registration${rows.length === 1 ? "" : "s"} shown`;
+
+        } catch (error) {
+            if (token &&
+                request === signupRequest &&
+                version === sessionVersion) {
+
+                $("tbody").replaceChildren();
+                $("empty").hidden = true;
+                $("rowCount").textContent = "Unable to load registrations";
+                showError(error.message);
+                throw error;
+            }
+        }
+    }
+
+    $("search").addEventListener("input", () => {
+        clearTimeout(timer);
+        signupRequest++;
+
+        timer = setTimeout(() => {
+            loadSignups().catch(() => {});
+        }, 300);
+    });
+
+    $("eventFilter").addEventListener("change", () => {
+        clearTimeout(timer);
+        loadSignups().catch(() => {});
+    });
+
+    $("exportBtn").addEventListener("click", async () => {
+        if (!token) return;
+
+        const version = sessionVersion;
+
+        $("exportBtn").disabled = true;
+        $("exportBtn").textContent = "Downloading...";
+
+        try {
+            const id = $("eventFilter").value;
+
+            const res = await api(
+                "/export" + (id
+                    ? "?event_id=" + encodeURIComponent(id)
+                    : "")
+            );
+
+            if (!res.ok) {
+                throw new Error("Excel export failed. Please try again.");
+            }
+
+            const blob = await res.blob();
+
+            if (version !== sessionVersion) return;
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+
+            link.download = id
+                ? `signups-event-${id}.xlsx`
+                : "signups-all.xlsx";
+
+            document.body.append(link);
+            link.click();
+            link.remove();
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        } catch (error) {
+            if (token && version === sessionVersion) {
+                showError(error.message);
+            }
+        } finally {
+            $("exportBtn").disabled = false;
+            $("exportBtn").textContent = "↓ Download Excel";
+        }
+    });
+
+    document.querySelectorAll('.nav-item[href^="#"]').forEach(link => {
+        link.addEventListener("click", () => {
+            document.querySelectorAll(".nav-item").forEach(item => {
+                item.classList.remove("active");
+            });
+
+            link.classList.add("active");
+        });
+    });
 </script>
+
 </body>
 </html>

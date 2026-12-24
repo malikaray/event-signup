@@ -34,7 +34,7 @@ Base.metadata.create_all(bind=engine)
 # ---------- Home ----------
 @app.get("/")
 def home():
-    return {"message": "Welcome to the Event Signup System"}
+    return FileResponse("static/index.html")
 
 
 # ---------- Admin login ----------
@@ -81,7 +81,75 @@ def create_event(
 )
 def get_events(db: Session = Depends(get_db)):
     return db.query(models.Event).all()
+# ---------- Update event ----------
+@app.put(
+    "/events/{event_id}",
+    response_model=schemas.EventOut,
+    dependencies=[Depends(require_admin)]
+)
+def update_event(
+    event_id: int,
+    event: schemas.EventCreate,
+    db: Session = Depends(get_db)
+):
+    existing_event = db.get(models.Event, event_id)
 
+    if not existing_event:
+        raise HTTPException(
+            status_code=404,
+            detail="Event not found"
+        )
+
+    for field, value in event.model_dump().items():
+        setattr(existing_event, field, value)
+
+    db.commit()
+    db.refresh(existing_event)
+
+    return existing_event
+
+
+# ---------- Delete event ----------
+@app.delete(
+    "/events/{event_id}",
+    dependencies=[Depends(require_admin)]
+)
+def delete_event(
+    event_id: int,
+    db: Session = Depends(get_db)
+):
+    event = db.get(models.Event, event_id)
+
+    if not event:
+        raise HTTPException(
+            status_code=404,
+            detail="Event not found"
+        )
+
+    registrations = (
+        db.query(models.Signup)
+        .filter(models.Signup.event_id == event_id)
+        .count()
+    )
+
+    if registrations > 0:
+        raise HTTPException(
+            status_code=409,
+            detail="Cannot delete an event with registrations."
+        )
+
+    try:
+        db.delete(event)
+        db.commit()
+
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="Event could not be deleted."
+        )
+
+    return {"message": "Event deleted successfully"}
 
 # ---------- Public signup page ----------
 @app.get("/signup/{event_id}")
@@ -371,3 +439,39 @@ def admin_stats(db: Session = Depends(get_db)):
             for i, n, c in per_event
         ]
     }
+
+# ---------- Public event details ----------
+@app.get("/events/{event_id}/details", response_model=schemas.EventOut)
+def event_details(
+    event_id: int,
+    db: Session = Depends(get_db)
+):
+    event = db.get(models.Event, event_id)
+
+    if not event:
+        raise HTTPException(
+            status_code=404,
+            detail="Event not found"
+        )
+
+    return event
+# ---------- Public demo ----------
+@app.get("/demo")
+def demo_page():
+    return FileResponse("static/demo.html")
+
+
+@app.get("/demo/qr/{event_id}")
+@limiter.limit("60/minute")
+def demo_qr(event_id: int, request: Request):
+    base = str(request.base_url).rstrip("/")
+
+    url = f"{base}/demo"
+
+    if 1 <= event_id <= 4:
+        url += f"?event={event_id}"
+
+    return Response(
+        content=make_qr_png(url),
+        media_type="image/png"
+    )
